@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm install
+    buildCommand: npm install && tar -xzf public-dist.tar.gz
     startCommand: node index.js
     healthCheckPath: /healthz
     envVars:
