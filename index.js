@@ -83,8 +83,28 @@ function subscriptionView(sub) {
 }
 
 // ── 頁面 ────────────────────────────────────────────────
-app.get('/', (req, res) => res.type('html').send(renderPage()));
+const SITE = (process.env.APP_URL || 'https://chezhanggui.onrender.com').replace(/\/+$/, '');
+
+app.get('/', (req, res) => res.type('html').send(renderPage(SITE)));
 app.get('/paid', (req, res) => res.redirect('/?paid=1'));
+
+// ── SEO：讓搜尋引擎抓得到 ──────────────────────────────
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n\nSitemap: ' + SITE + '/sitemap.xml\n'
+  );
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const today = new Date().toISOString().slice(0, 10);
+  res.type('application/xml').send(
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      '  <url><loc>' + SITE + '/</loc><lastmod>' + today + '</lastmod>' +
+      '<changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
+      '</urlset>\n'
+  );
+});
 app.get('/healthz', (req, res) => res.json({ ok: true, storage: USE_PG ? 'postgres' : 'json', ts: new Date().toISOString() }));
 
 // ── 帳號 ────────────────────────────────────────────────
