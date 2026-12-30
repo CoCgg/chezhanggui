@@ -1,0 +1,18 @@
+{
+  "name": "chezhanggui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "車掌櫃 — 中古車行庫存管理與自動發文託管服務（官網＋線上收費）",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.13.1"
+  }
+}
