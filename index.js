@@ -110,6 +110,38 @@ app.get('/healthz', (req, res) => res.json({ ok: true, storage: USE_PG ? 'postgr
 // ── 帳號 ────────────────────────────────────────────────
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// ── 與庫存系統（NAS carstock）共用登入 ──────────────────
+// 門面與 app.* 同屬 lazypersonbag.tw，carstock 的 cookie 網域是 .lazypersonbag.tw，
+// 因此在這裡代為登入後，把它的 Set-Cookie 轉發給瀏覽器，使用者就免再登入一次。
+const CARSTOCK_URL = (process.env.CARSTOCK_URL || 'https://app.lazypersonbag.tw').replace(/\/+$/, '');
+
+async function ssoCarstock(email, password) {
+  try {
+    const r = await fetch(CARSTOCK_URL + '/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: SITE,
+        Referer: SITE + '/',
+      },
+      body: JSON.stringify({ email, password }),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!r.ok) {
+      let msg = '';
+      try { msg = (await r.json()).error?.message || ''; } catch (_) {}
+      return { ok: false, status: r.status, message: msg };
+    }
+    const cookies = typeof r.headers.getSetCookie === 'function'
+      ? r.headers.getSetCookie()
+      : (r.headers.raw ? r.headers.raw()['set-cookie'] || [] : []);
+    return { ok: true, cookies };
+  } catch (e) {
+    return { ok: false, status: 0, message: String(e && e.message || e) };
+  }
+}
+
+
 app.post('/api/register', wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
@@ -132,7 +164,19 @@ app.post('/api/login', wrap(async (req, res) => {
   const sid = crypto.randomBytes(24).toString('base64url');
   await store.createSession(sid, user.id, Date.now() + SESSION_TTL);
   setSid(res, sid);
-  res.json({ ok: true, user: { id: user.id, email: user.email, name: user.name, is_admin: !!user.is_admin } });
+
+  // 同時代登入庫存系統：成功就把它發的 cookie 一併送回瀏覽器，
+  // 使用者在 www 登入後直接點「進入庫存系統」即可，免第二次登入。
+  const sso = await ssoCarstock(email, password);
+  if (sso.ok && sso.cookies && sso.cookies.length) {
+    res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [], sso.cookies));
+  }
+
+  res.json({
+    ok: true,
+    user: { id: user.id, email: user.email, name: user.name, is_admin: !!user.is_admin },
+    stock: { ok: !!sso.ok, status: sso.status || 0, message: sso.message || '' },
+  });
 }));
 
 app.post('/api/logout', wrap(async (req, res) => {
