@@ -124,6 +124,8 @@ footer{padding:36px 0;text-align:center;color:var(--sub);font-size:13px;border-t
   </div>
   <div class="form" id="meBox" style="display:none;margin-top:18px">
     <div id="meInfo"></div>
+    <a class="btn btn-primary" id="goStock" href="https://app.lazypersonbag.tw/" target="_blank" rel="noopener" style="width:100%;margin-top:16px;display:block;text-align:center">進入庫存系統 →</a>
+    <div id="stockMsg" style="font-size:13px;color:#6b7280;margin-top:10px;line-height:1.6"></div>
     <button class="btn btn-ghost" id="logoutBtn" style="width:100%;margin-top:16px">登出</button>
   </div>
 </div></section>
@@ -151,7 +153,12 @@ q('auBtn').onclick=async()=>{
   const d=await r.json();
   if(!r.ok){return show(q('auMsg'),(d.error&&d.error.message)||'操作失敗',false)}
   if(mode==='register'){show(q('auMsg'),'註冊成功，請登入。',true);return}
-  show(q('auMsg'),'登入成功',true);refreshMe();
+  const st=d.stock||{};
+  show(q('auMsg'), st.ok?'登入成功（庫存系統已同步）':'登入成功',true);
+  if(q('stockMsg')) q('stockMsg').innerHTML = st.ok
+    ? '✓ 已同步登入庫存系統，點上面按鈕直接進去，不必再打一次帳密。'
+    : '庫存系統未同步'+(st.message?('（'+st.message+'）'):'')+'，進去後請再登入一次；用同一個 Email 與密碼即可。';
+  refreshMe();
 };
 
 async function refreshMe(){
