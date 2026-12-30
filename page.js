@@ -2,14 +2,26 @@
 
 /** 車掌櫃官網單頁（伺服器端直出，無建置步驟）。 */
 
-function renderPage() {
+function renderPage(site) {
+  const base = String(site || 'https://chezhanggui.onrender.com').replace(/\/+$/, '');
   return `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>車掌櫃｜庫存車管理＆自動發文程式</title>
-<meta name="description" content="車掌櫃把車行的庫存車變成一篇篇寫實、合理的 FB 銷售貼文。庫存管理、AI 文案、FB 社團自動發文，一支手機就能完成。">
+<title>車掌櫃｜中古車行庫存管理＆FB自動發文程式（台灣）</title>
+<meta name="description" content="車掌櫃把車行的庫存車變成一篇篇寫實、合理的 FB 銷售貼文。庫存管理、AI 文案、FB 社團自動發文，一支手機就能完成。台灣中古車行專用，月付 NT$1,000。">
+<link rel="canonical" href="${base}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="車掌櫃">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="車掌櫃｜中古車行庫存管理＆FB自動發文程式">
+<meta property="og:description" content="把庫存車變成一篇篇會成交的貼文：庫存管理、AI 文案、FB 社團自動發文。">
+<meta property="og:url" content="${base}/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"車掌櫃","alternateName":"CheZhanGui","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"${base}/","inLanguage":"zh-Hant-TW","description":"台灣中古車行的庫存管理與 FB 自動發文託管服務：庫存車轉 AI 銷售文案、一鍵發到 FB 社團。","offers":{"@type":"Offer","price":"1000","priceCurrency":"TWD","name":"入門方案（月付）"}}
+</script>
 <style>
 :root{--ink:#111827;--sub:#6b7280;--line:#e5e7eb;--brand:#0f5132;--brand2:#157347;--bg:#fafaf9}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
