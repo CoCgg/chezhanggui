@@ -88,6 +88,10 @@ const SITE = (process.env.APP_URL || 'https://chezhanggui.onrender.com').replace
 
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', maxAge: '7d' }));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+// 多頁式官網：第二頁功能介紹、第三頁付費方案、第四頁申請帳號
+app.get('/features', (req, res) => res.sendFile(path.join(__dirname, 'public', 'features.html')));
+app.get('/pricing', (req, res) => res.sendFile(path.join(__dirname, 'public', 'pricing.html')));
+app.get('/apply', (req, res) => res.sendFile(path.join(__dirname, 'public', 'apply.html')));
 app.get('/paid', (req, res) => res.redirect('/?paid=1'));
 
 // ── SEO：讓搜尋引擎抓得到 ──────────────────────────────
@@ -99,15 +103,31 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const today = new Date().toISOString().slice(0, 10);
+  const pages = [
+    { p: '/', pr: '1.0' },
+    { p: '/features', pr: '0.9' },
+    { p: '/pricing', pr: '0.9' },
+    { p: '/apply', pr: '0.8' },
+  ];
   res.type('application/xml').send(
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      '  <url><loc>' + SITE + '/</loc><lastmod>' + today + '</lastmod>' +
-      '<changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
+      pages.map((x) => '  <url><loc>' + SITE + x.p + '</loc><lastmod>' + today + '</lastmod>' +
+        '<changefreq>weekly</changefreq><priority>' + x.pr + '</priority></url>').join('\n') + '\n' +
       '</urlset>\n'
   );
 });
 app.get('/healthz', (req, res) => res.json({ ok: true, storage: USE_PG ? 'postgres' : 'json', ts: new Date().toISOString() }));
+// 版本標記：用來確認線上是否已換成多頁版（部署後打這個就知道）
+const BUILD_TAG = process.env.BUILD_TAG || 'multi-page-20270102';
+app.get('/api/version', (req, res) => res.json({
+  ok: true,
+  build: BUILD_TAG,
+  pages: ['/', '/features', '/pricing', '/apply'],
+  sso: { share_cookie: SHARE_STOCK_COOKIE, cookie_domain: STOCK_COOKIE_DOMAIN, target: CARSTOCK_URL },
+  ts: new Date().toISOString(),
+}));
+
 // 門面環境切換：回報兩個庫存系統位址，預設 nas（正式）
 app.get('/api/stock-target', (req, res) => res.json({ ok: true, default: 'nas', nas: CARSTOCK_URL, cloud: CARSTOCK_CLOUD_URL }));
 
@@ -122,6 +142,47 @@ const CARSTOCK_URL = (process.env.CARSTOCK_URL || 'https://app.lazypersonbag.tw'
 const CARSTOCK_CLOUD_URL = (process.env.CARSTOCK_CLOUD_URL || 'https://carstock-cloud.onrender.com').replace(/\/+$/, '');
 const STOCK_TARGETS = { nas: CARSTOCK_URL, cloud: CARSTOCK_CLOUD_URL };
 function stockBase(target) { return STOCK_TARGETS[target === 'cloud' ? 'cloud' : 'nas']; }
+
+// 把庫存系統回傳的 Set-Cookie 改成「跨子網域可用」再轉給瀏覽器。
+// 沒做這一步，cookie 只會留在 www.*，點進 app.* 還是被要求再登入一次。
+const STOCK_COOKIE_DOMAIN = (process.env.STOCK_COOKIE_DOMAIN || '.lazypersonbag.tw').trim();
+
+// 只有門面本身也掛在同一個註冊網域下才允許改寫（例如掛在 *.onrender.com 時不行，瀏覽器會拒收）
+function stockCookieShareable() {
+  try {
+    const base = STOCK_COOKIE_DOMAIN.replace(/^\./, '');
+    const host = new URL(APP_URL).hostname;
+    return host === base || host.endsWith('.' + base);
+  } catch {
+    return false;
+  }
+}
+const SHARE_STOCK_COOKIE = stockCookieShareable();
+
+function shareStockCookie(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  if (!SHARE_STOCK_COOKIE) return raw;                     // 網域不同就原樣轉，不亂改
+  const parts = raw.split(';').map((s) => s.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const out = [parts.shift()];                             // name=value
+  let hasPath = false;
+  let hasDomain = false;
+  let samesiteNone = false;
+  let hasSecure = false;
+  for (const p of parts) {
+    const key = p.split('=')[0].toLowerCase();
+    if (key === 'domain') { hasDomain = true; out.push('Domain=' + STOCK_COOKIE_DOMAIN); continue; }
+    if (key === 'path') { hasPath = true; out.push(p); continue; }
+    if (key === 'samesite' && /none/i.test(p)) { samesiteNone = true; out.push('SameSite=None'); continue; }
+    if (key === 'secure') { hasSecure = true; out.push('Secure'); continue; }
+    out.push(p);
+  }
+  if (!hasPath) out.push('Path=/');
+  if (!hasDomain) out.push('Domain=' + STOCK_COOKIE_DOMAIN);
+  // SameSite=None 沒搭 Secure 會被瀏覽器直接丟掉
+  if (samesiteNone && !hasSecure) out.push('Secure');
+  return out.join('; ');
+}
 
 async function ssoCarstock(email, password, target) {
   try {
@@ -143,7 +204,7 @@ async function ssoCarstock(email, password, target) {
     const cookies = typeof r.headers.getSetCookie === 'function'
       ? r.headers.getSetCookie()
       : (r.headers.raw ? r.headers.raw()['set-cookie'] || [] : []);
-    return { ok: true, cookies };
+    return { ok: true, cookies: cookies.map(shareStockCookie).filter(Boolean), shared: SHARE_STOCK_COOKIE };
   } catch (e) {
     return { ok: false, status: 0, message: String(e && e.message || e) };
   }
