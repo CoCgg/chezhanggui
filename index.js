@@ -2,6 +2,7 @@
 
 const express = require('express');
 const crypto = require('node:crypto');
+const path = require('node:path');
 const { store, hashPassword, verifyPassword, USE_PG } = require('./store');
 const { renderPage } = require('./page');
 const newebpay = require('./lib/gateway');
@@ -85,7 +86,8 @@ function subscriptionView(sub) {
 // ── 頁面 ────────────────────────────────────────────────
 const SITE = (process.env.APP_URL || 'https://chezhanggui.onrender.com').replace(/\/+$/, '');
 
-app.get('/', (req, res) => res.type('html').send(renderPage(SITE)));
+app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', maxAge: '7d' }));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/paid', (req, res) => res.redirect('/?paid=1'));
 
 // ── SEO：讓搜尋引擎抓得到 ──────────────────────────────
@@ -106,6 +108,8 @@ app.get('/sitemap.xml', (req, res) => {
   );
 });
 app.get('/healthz', (req, res) => res.json({ ok: true, storage: USE_PG ? 'postgres' : 'json', ts: new Date().toISOString() }));
+// 門面環境切換：回報兩個庫存系統位址，預設 nas（正式）
+app.get('/api/stock-target', (req, res) => res.json({ ok: true, default: 'nas', nas: CARSTOCK_URL, cloud: CARSTOCK_CLOUD_URL }));
 
 // ── 帳號 ────────────────────────────────────────────────
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -114,10 +118,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // 門面與 app.* 同屬 lazypersonbag.tw，carstock 的 cookie 網域是 .lazypersonbag.tw，
 // 因此在這裡代為登入後，把它的 Set-Cookie 轉發給瀏覽器，使用者就免再登入一次。
 const CARSTOCK_URL = (process.env.CARSTOCK_URL || 'https://app.lazypersonbag.tw').replace(/\/+$/, '');
+// 雲端試走環境（Render carstock-cloud）；試走期 NAS 仍為正式，預設 nas
+const CARSTOCK_CLOUD_URL = (process.env.CARSTOCK_CLOUD_URL || 'https://carstock-cloud.onrender.com').replace(/\/+$/, '');
+const STOCK_TARGETS = { nas: CARSTOCK_URL, cloud: CARSTOCK_CLOUD_URL };
+function stockBase(target) { return STOCK_TARGETS[target === 'cloud' ? 'cloud' : 'nas']; }
 
-async function ssoCarstock(email, password) {
+async function ssoCarstock(email, password, target) {
   try {
-    const r = await fetch(CARSTOCK_URL + '/api/auth/login', {
+    const r = await fetch(stockBase(target) + '/api/auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -167,7 +175,7 @@ app.post('/api/login', wrap(async (req, res) => {
 
   // 同時代登入庫存系統：成功就把它發的 cookie 一併送回瀏覽器，
   // 使用者在 www 登入後直接點「進入庫存系統」即可，免第二次登入。
-  const sso = await ssoCarstock(email, password);
+  const sso = await ssoCarstock(email, password, req.body && req.body.env);
   if (sso.ok && sso.cookies && sso.cookies.length) {
     res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [], sso.cookies));
   }
@@ -187,6 +195,108 @@ app.post('/api/logout', wrap(async (req, res) => {
   }
   clearSid(res);
   res.json({ ok: true });
+}));
+
+// ── 前端門面（React）用的帳號 API ───────────────────────
+// 對應 client 的 /api/account/*，token 走 X-App-Auth-Token（格式：sid.簽章）
+function viewUser(u) {
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name || String(u.email || '').split('@')[0],
+    createdAt: u.created_at || u.createdAt || new Date().toISOString(),
+  };
+}
+
+function bearerToken(req) {
+  const h = req.headers['x-app-auth-token'] || req.headers.authorization || '';
+  const raw = String(h).replace(/^Bearer\s+/i, '').trim();
+  if (!raw) return null;
+  const [sid, mac] = raw.split('.');
+  if (!sid || !mac) return null;
+  const expect = sign(sid);
+  if (mac.length !== expect.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expect))) return null;
+  return sid;
+}
+
+async function userFromBearer(req) {
+  const sid = bearerToken(req);
+  if (!sid) return null;
+  const s = await store.getSession(sid);
+  if (!s || Number(s.expires_at) < Date.now()) return null;
+  return store.findUserById(s.user_id);
+}
+
+const accountFail = (res, status, code, message) =>
+  res.status(status).json({ error: { code, message } });
+
+app.post('/api/account/register', wrap(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  const name = String(req.body.name || '').trim() || email.split('@')[0];
+  if (!EMAIL_RE.test(email)) return accountFail(res, 400, 'email_invalid', '請輸入有效的信箱格式');
+  if (password.length < 6) return accountFail(res, 400, 'password_too_short', '密碼至少需要 6 個字元');
+  if (await store.findUserByEmail(email)) return accountFail(res, 409, 'email_taken', '此信箱已註冊，請直接登入');
+  const user = { id: crypto.randomUUID(), email, password_hash: hashPassword(password), name, is_admin: false };
+  await store.createUser(user);
+  const sid = crypto.randomBytes(24).toString('base64url');
+  await store.createSession(sid, user.id, Date.now() + SESSION_TTL);
+  setSid(res, sid);
+  const sso = await ssoCarstock(email, password, req.body && req.body.env);
+  if (sso.ok && sso.cookies && sso.cookies.length) {
+    res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [], sso.cookies));
+  }
+  res.json({ token: `${sid}.${sign(sid)}`, user: viewUser(user) });
+}));
+
+app.post('/api/account/login', wrap(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  const user = await store.findUserByEmail(email);
+  if (!user || !verifyPassword(password, user.password_hash)) {
+    return accountFail(res, 401, 'credentials_invalid', '信箱或密碼錯誤');
+  }
+  const sid = crypto.randomBytes(24).toString('base64url');
+  await store.createSession(sid, user.id, Date.now() + SESSION_TTL);
+  setSid(res, sid);
+  const sso = await ssoCarstock(email, password, req.body && req.body.env);
+  if (sso.ok && sso.cookies && sso.cookies.length) {
+    res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [], sso.cookies));
+  }
+  res.json({ token: `${sid}.${sign(sid)}`, user: viewUser(user) });
+}));
+
+app.post('/api/account/logout', wrap(async (req, res) => {
+  const sid = bearerToken(req);
+  if (sid) await store.deleteSession(sid);
+  clearSid(res);
+  res.json({ ok: true, message: '已登出' });
+}));
+
+app.get('/api/account/me', wrap(async (req, res) => {
+  const user = await userFromBearer(req);
+  if (!user) return accountFail(res, 401, 'unauthorized', '請先登入');
+  res.json({ user: viewUser(user) });
+}));
+
+app.post('/api/account/password/forgot', wrap(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return accountFail(res, 400, 'email_invalid', '請輸入有效的信箱格式');
+  const user = await store.findUserByEmail(email);
+  if (!user) return accountFail(res, 404, 'email_not_found', '此信箱尚未註冊');
+  // 安全考量：站上沒有寄信服務，不把驗證碼回給瀏覽器（否則任何人都能改別人密碼）
+  console.log('[forgot] 重設請求：', email, new Date().toISOString());
+  res.json({
+    ok: true,
+    verificationCode: '',
+    expiresInMinutes: 0,
+    message: '已收到重設請求。目前請透過客服（Line 99835）由專人協助重設密碼。',
+  });
+}));
+
+app.post('/api/account/password/reset', wrap(async (req, res) => {
+  return accountFail(res, 503, 'reset_not_available', '線上自助重設尚未開放，請洽客服（Line 99835）由專人協助。');
 }));
 
 app.get('/api/me', wrap(async (req, res) => {
