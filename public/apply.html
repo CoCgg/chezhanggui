@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>申請帳號｜車掌櫃 中古車行庫存管理＆FB自動發文</title>
+  <meta name="description" content="申請車掌櫃帳號：填寫稱呼、信箱與密碼即可建立，建立後即同步登入庫存系統。">
+  <link rel="canonical" href="https://www.lazypersonbag.tw/apply">
+  <meta name="theme-color" content="#0f5132">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/cz-site.css">
+</head>
+
+<body>
+
+  <header class="cz-header">
+    <div class="cz-wrap cz-header-inner">
+      <a class="cz-logo" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-1.5-5.5A2 2 0 0 0 15.6 10H8.4a2 2 0 0 0-1.9 1.5L5 17z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>
+        車掌櫃
+      </a>
+      <nav class="cz-nav">
+        <a href="/">首頁</a>
+        <a href="/features">功能介紹</a>
+        <a href="/pricing">付費方案</a>
+        <a href="/apply">申請帳號</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 第四頁：申請帳號（只放填寫表單，旁邊配插圖） -->
+    <section class="cz-section">
+      <div class="cz-wrap cz-apply-grid">
+
+        <div>
+          <span class="cz-eyebrow">申請帳號</span>
+          <h1 class="cz-h2">建立你的車掌櫃帳號</h1>
+          <p class="cz-lead">信箱就是帳號。填好三個欄位就完成，建立後會直接同步登入庫存系統，不必再打一次帳密。</p>
+
+          <div class="cz-card">
+            <form id="czApplyForm" novalidate>
+              <div class="cz-field">
+                <label class="cz-label" for="czApplyName">稱呼（顯示名稱）</label>
+                <input class="cz-input" id="czApplyName" type="text" autocomplete="name" placeholder="例如：阿凱車行" required>
+              </div>
+              <div class="cz-field">
+                <label class="cz-label" for="czApplyEmail">信箱（帳號）</label>
+                <input class="cz-input" id="czApplyEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+              </div>
+              <div class="cz-field">
+                <label class="cz-label" for="czApplyPassword">密碼（至少 6 個字元）</label>
+                <input class="cz-input" id="czApplyPassword" type="password" autocomplete="new-password" placeholder="請設定密碼" required>
+              </div>
+              <div class="cz-field">
+                <label class="cz-label" for="czApplyPassword2">確認密碼</label>
+                <input class="cz-input" id="czApplyPassword2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼" required>
+              </div>
+              <button class="cz-btn cz-btn-primary cz-btn-block" type="submit" id="czApplyBtn">建立帳號</button>
+              <p class="cz-small" style="margin:12px 0 0">已有帳號？<a href="/">回首頁登入</a></p>
+            </form>
+
+            <div class="cz-msg" id="czApplyMsg"></div>
+
+            <div class="cz-account" id="czApplyDone" style="margin-top:14px">
+              <span class="cz-badge-ok">帳號已建立</span>
+              <div class="cz-account-row" style="margin-top:10px">顯示名稱：<strong data-bind="name">—</strong></div>
+              <div class="cz-account-row">帳號（信箱）：<strong data-bind="email">—</strong></div>
+              <div class="cz-account-actions">
+                <a class="cz-btn cz-btn-primary" href="https://app.lazypersonbag.tw/">進入庫存系統
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a class="cz-btn cz-btn-ghost" href="/pricing">看付費方案</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 表單旁邊的相關插圖與重點提醒 -->
+        <aside>
+          <div class="cz-aside-card">
+            <img src="/assets/feat-mobile-CZl-9Wvu.jpg" alt="手機即可完成庫存管理與發文" loading="lazy">
+            <h2 class="cz-h3" style="font-size:16px">一支手機就能開始</h2>
+            <ul class="cz-list">
+              <li>車一入庫就能建檔、發文</li>
+              <li>系統集中託管，免自架伺服器</li>
+              <li>AI 文案自動產生，不用自己想破頭</li>
+            </ul>
+          </div>
+
+          <div class="cz-aside-card" style="display:flex;gap:14px;align-items:center">
+            <img src="/assets/poster-D2nH4Cgr.jpg" alt="車掌櫃主視覺" style="width:96px;flex:none;border-radius:10px" loading="lazy">
+            <div>
+              <h2 class="cz-h3" style="font-size:15px;margin-bottom:4px">庫存管理＆自動發文</h2>
+              <p class="cz-small" style="margin:0">從車輛清單到 FB 社團貼文，一套流程完成。</p>
+            </div>
+          </div>
+
+          <div class="cz-note">
+            <strong>小提醒</strong><br>
+            1. 信箱就是登入帳號，請填平常會收信的信箱。<br>
+            2. 密碼至少 6 個字元，建議英數混合。<br>
+            3. 忘記密碼時，目前由客服（Line 99835）協助重設。
+          </div>
+        </aside>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="cz-footer">
+    <div class="cz-wrap cz-footer-inner">
+      <p class="cz-small" style="margin:0">車掌櫃・二手車行庫存車管理＆AI 自動發文託管服務</p>
+      <div class="cz-footer-links">
+        <a href="/">首頁</a>
+        <a href="/features">功能介紹</a>
+        <a href="/pricing">付費方案</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/cz-site.js" defer></script>
+  <script src="/stock-switch.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>車掌櫃｜中古車行庫存管理＆FB自動發文程式（台灣）</title>
+  <meta name="description" content="車掌櫃把車行的庫存車變成一篇篇寫實、合理的 FB 銷售貼文。庫存管理、AI 文案、FB 社團自動發文，一支手機就能完成。台灣中古車行專用，月付 NT$1,000。">
+  <link rel="canonical" href="https://www.lazypersonbag.tw/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="車掌櫃">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="車掌櫃｜中古車行庫存管理＆FB自動發文程式">
+  <meta property="og:description" content="把庫存車變成一篇篇會成交的貼文：庫存管理、AI 文案、FB 社團自動發文。">
+  <meta property="og:url" content="https://www.lazypersonbag.tw/">
+  <meta name="theme-color" content="#0f5132">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/cz-site.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"車掌櫃","alternateName":"CheZhanGui","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.lazypersonbag.tw/","inLanguage":"zh-Hant-TW","description":"台灣中古車行的庫存管理與 FB 自動發文託管服務：庫存車轉 AI 銷售文案、一鍵發到 FB 社團。","offers":{"@type":"Offer","price":"1000","priceCurrency":"TWD","name":"入門方案（月付）"}}
+  </script>
+</head>
+
+<body>
+
+  <header class="cz-header">
+    <div class="cz-wrap cz-header-inner">
+      <a class="cz-logo" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-1.5-5.5A2 2 0 0 0 15.6 10H8.4a2 2 0 0 0-1.9 1.5L5 17z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>
+        車掌櫃
+      </a>
+      <nav class="cz-nav">
+        <a href="/">首頁</a>
+        <a href="/features">功能介紹</a>
+        <a href="/pricing">付費方案</a>
+        <a href="/apply">申請帳號</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 第一頁：主視覺 ＋ 登入／忘記密碼 -->
+    <section class="cz-hero">
+      <div class="cz-wrap cz-hero-grid">
+
+        <div>
+          <span class="cz-eyebrow">二手車行專屬・庫存管理＋自動發文</span>
+          <h1 class="cz-h1">庫存車管理<span class="accent">＆</span>自動發文程式</h1>
+          <p class="cz-lead">管理更輕鬆・曝光更快速！</p>
+          <p class="cz-muted">車掌櫃把車行的庫存車變成一篇篇寫實、合理的 FB 銷售貼文。從車輛清單、照片、售價到銷售狀態，一支手機就能完成管理與發文，不用自己架電腦或伺服器。</p>
+
+          <ul class="cz-chips">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 4.5L18 9l-4.1 1.5L12 15l-1.9-4.5L6 9l4.1-1.5L12 3z"/></svg>AI 文案生成</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/><path d="M14 4h6v6"/><path d="M14 10 20 4"/></svg>FB 社團自動發文</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>手機即可操作</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>集中託管免自架</li>
+          </ul>
+
+          <!-- 原本「立即申請帳號／查看付費方案」兩顆按鈕已移到第二頁（功能介紹）下方置中；
+               原位改放登入與忘記密碼 -->
+          <div class="cz-login" id="czLoginCard">
+            <div class="cz-login-head" id="czLoginHead">
+              <h2 class="cz-login-title">會員登入</h2>
+              <button type="button" class="cz-link-btn" id="czForgotOpen">忘記密碼？</button>
+            </div>
+
+            <form id="czLoginForm" novalidate>
+              <div class="cz-field">
+                <label class="cz-label" for="czEmail">信箱（帳號）</label>
+                <input class="cz-input" id="czEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
+              </div>
+              <div class="cz-field">
+                <label class="cz-label" for="czPassword">密碼</label>
+                <input class="cz-input" id="czPassword" type="password" autocomplete="current-password" placeholder="請輸入密碼" required>
+              </div>
+
+              <!-- 記住帳號：勾選後下次只要打密碼 -->
+              <label class="cz-remember" for="czRemember">
+                <input type="checkbox" id="czRemember">
+                <span>記住帳號（下次只需輸入密碼）</span>
+              </label>
+
+              <button class="cz-btn cz-btn-primary cz-btn-block" type="submit" id="czLoginBtn">登入</button>
+              <p class="cz-small" style="margin:12px 0 0">還沒有帳號？<a href="/apply">前往申請帳號</a></p>
+            </form>
+
+            <!-- 忘記密碼（點右上「忘記密碼？」展開） -->
+            <div id="czForgotPanel" style="display:none;margin-top:16px;padding-top:16px;border-top:1px dashed var(--cz-border)">
+              <form id="czForgotForm" novalidate>
+                <div class="cz-field">
+                  <label class="cz-label" for="czForgotEmail">註冊信箱</label>
+                  <input class="cz-input" id="czForgotEmail" type="email" placeholder="you@example.com">
+                </div>
+                <button class="cz-btn cz-btn-ghost cz-btn-block" type="submit">送出重設請求</button>
+                <p class="cz-small" style="margin:10px 0 0">目前由客服協助重設，送出後請留意客服聯繫（Line 99835）。</p>
+              </form>
+              <div class="cz-msg" id="czForgotMsg"></div>
+            </div>
+
+            <div class="cz-msg" id="czLoginMsg"></div>
+
+            <!-- 已登入狀態 -->
+            <div class="cz-account" id="czAccount">
+              <div class="cz-login-head" style="margin-bottom:10px">
+                <h2 class="cz-login-title">我的帳號</h2>
+                <span class="cz-badge-ok">已登入</span>
+              </div>
+              <div class="cz-account-row">顯示名稱：<strong data-bind="name">—</strong></div>
+              <div class="cz-account-row">帳號（信箱）：<strong data-bind="email">—</strong></div>
+              <p class="cz-small" style="margin:10px 0 0">已同步登入庫存系統，點「進入庫存系統」直接進去，不必再打一次帳密。</p>
+              <div class="cz-account-actions">
+                <a class="cz-btn cz-btn-primary" href="https://app.lazypersonbag.tw/">進入庫存系統
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <button class="cz-btn cz-btn-ghost" type="button" id="czLogout">登出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="cz-hero-figure" style="margin:0">
+          <img src="/assets/poster-D2nH4Cgr.jpg" alt="車掌櫃主視覺海報：庫存車管理＆自動發文程式" width="720" height="900" fetchpriority="high">
+          <figcaption class="cz-hero-caption">文案符合「真實、合理、不造假」原則，社團拍賣格式自動偵測。</figcaption>
+        </figure>
+
+      </div>
+    </section>
+
+    <!-- 三個特色快覽（詳細內容在第二頁） -->
+    <section class="cz-section-sm">
+      <div class="cz-wrap">
+        <div class="cz-card" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+          <div>
+            <h2 class="cz-h3" style="margin-bottom:4px">三個核心，讓庫存車自動曝光</h2>
+            <p class="cz-muted" style="margin:0">從車輛建檔到 FB 社團發文，車掌櫃幫你把重複的貼文工作自動化，你只要專心賣車。</p>
+          </div>
+          <a class="cz-btn cz-btn-ghost" href="/features">看功能介紹
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cz-footer">
+    <div class="cz-wrap cz-footer-inner">
+      <p class="cz-small" style="margin:0">車掌櫃・二手車行庫存車管理＆AI 自動發文託管服務</p>
+      <div class="cz-footer-links">
+        <a href="/features">功能介紹</a>
+        <a href="/pricing">付費方案</a>
+        <a href="/apply">申請帳號</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/cz-site.js" defer></script>
+  <script src="/stock-switch.js" defer></script>
+</body>
+
+</html>

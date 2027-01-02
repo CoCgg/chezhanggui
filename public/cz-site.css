@@ -1,0 +1,532 @@
+/* 車掌櫃門面樣式（多頁式官網）
+   設計語彙沿用原站：深綠主色 #0f5132、淺綠底、圓角卡片、柔和陰影
+   用途：首頁 / 功能介紹 / 付費方案 / 申請帳號 共用 */
+
+:root {
+  --cz-primary: #0f5132;
+  --cz-primary-dark: #0a3823;
+  --cz-primary-light: #e8f3ed;
+  --cz-accent: #d97706;
+  --cz-text: #17211b;
+  --cz-muted: #5b6b61;
+  --cz-border: #dde6e0;
+  --cz-bg: #f6f9f7;
+  --cz-white: #ffffff;
+  --cz-radius: 16px;
+  --cz-shadow: 0 10px 30px rgba(15, 81, 50, 0.08);
+  --cz-shadow-lg: 0 18px 50px rgba(15, 81, 50, 0.14);
+  --cz-max: 1120px;
+  --cz-font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--cz-font);
+  color: var(--cz-text);
+  background: var(--cz-bg);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: var(--cz-primary); text-decoration: none; }
+a:hover { text-decoration: none; opacity: .88; }
+
+.cz-wrap {
+  width: 100%;
+  max-width: var(--cz-max);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ── 頁首 ───────────────────────────────── */
+.cz-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid var(--cz-border);
+}
+
+.cz-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+}
+
+.cz-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--cz-primary);
+  letter-spacing: .5px;
+}
+
+.cz-logo svg { width: 22px; height: 22px; }
+
+.cz-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.cz-nav a {
+  color: var(--cz-muted);
+  font-size: 15px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  transition: background .15s, color .15s;
+}
+
+.cz-nav a:hover { background: var(--cz-primary-light); color: var(--cz-primary); }
+.cz-nav a.is-active { color: var(--cz-primary); font-weight: 700; background: var(--cz-primary-light); }
+
+/* ── 按鈕 ───────────────────────────────── */
+.cz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .18s, background .18s, color .18s;
+  white-space: nowrap;
+}
+
+.cz-btn-primary {
+  background: var(--cz-primary);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(15, 81, 50, .22);
+}
+
+.cz-btn-primary:hover { background: var(--cz-primary-dark); transform: translateY(-1px); }
+
+.cz-btn-ghost {
+  background: #fff;
+  color: var(--cz-primary);
+  border-color: var(--cz-border);
+}
+
+.cz-btn-ghost:hover { border-color: var(--cz-primary); background: var(--cz-primary-light); }
+
+.cz-btn-sm { padding: 9px 16px; font-size: 14px; border-radius: 10px; }
+.cz-btn-block { width: 100%; }
+
+/* ── 區塊 ───────────────────────────────── */
+.cz-section { padding: 64px 0; }
+.cz-section-sm { padding: 40px 0; }
+
+.cz-eyebrow {
+  display: inline-block;
+  background: var(--cz-primary-light);
+  color: var(--cz-primary);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  letter-spacing: .4px;
+}
+
+.cz-h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.28;
+  margin: 16px 0 12px;
+  font-weight: 900;
+  letter-spacing: -.5px;
+}
+
+.cz-h1 .accent { color: var(--cz-primary); }
+
+.cz-h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.35;
+  margin: 10px 0 10px;
+  font-weight: 800;
+}
+
+.cz-h3 { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+
+.cz-lead { font-size: 17px; color: var(--cz-muted); margin: 0 0 8px; }
+.cz-muted { color: var(--cz-muted); }
+.cz-small { font-size: 13px; color: var(--cz-muted); }
+
+.cz-card {
+  background: var(--cz-white);
+  border: 1px solid var(--cz-border);
+  border-radius: var(--cz-radius);
+  padding: 24px;
+  box-shadow: var(--cz-shadow);
+}
+
+/* ── 首頁主視覺 ─────────────────────────── */
+.cz-hero { padding: 56px 0 24px; }
+
+.cz-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 44px;
+  align-items: start;
+}
+
+.cz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+}
+
+.cz-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--cz-border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cz-text);
+}
+
+.cz-chips svg { width: 16px; height: 16px; color: var(--cz-primary); flex: none; }
+
+.cz-hero-figure { text-align: center; }
+
+.cz-hero-figure img {
+  width: 100%;
+  border-radius: 20px;
+  box-shadow: var(--cz-shadow-lg);
+  border: 1px solid rgba(15, 81, 50, .08);
+}
+
+.cz-hero-caption {
+  margin: 14px auto 0;
+  max-width: 92%;
+  font-size: 13px;
+  color: var(--cz-muted);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ── 登入卡 ─────────────────────────────── */
+.cz-login {
+  background: #fff;
+  border: 1px solid var(--cz-border);
+  border-radius: var(--cz-radius);
+  padding: 22px;
+  box-shadow: var(--cz-shadow);
+  max-width: 440px;
+}
+
+.cz-login-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cz-login-title { font-size: 17px; font-weight: 800; margin: 0; }
+
+.cz-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cz-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cz-field { margin-bottom: 14px; }
+
+.cz-label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--cz-text);
+}
+
+.cz-input {
+  width: 100%;
+  border: 1px solid var(--cz-border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 15px;
+  background: #fbfdfc;
+  color: var(--cz-text);
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.cz-input:focus {
+  outline: none;
+  border-color: var(--cz-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(15, 81, 50, .12);
+}
+
+.cz-msg {
+  display: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  margin: 12px 0 0;
+  border: 1px solid transparent;
+}
+
+.cz-msg.show { display: block; }
+.cz-msg.ok { background: #e8f7ee; border-color: #32a645; color: #17592f; }
+.cz-msg.err { background: #fdecec; border-color: #e05252; color: #8c1f1f; }
+.cz-msg.info { background: #eef4ff; border-color: #9ab4e8; color: #1f3c7a; }
+
+/* 已登入狀態卡 */
+.cz-account { display: none; }
+.cz-account.show { display: block; }
+
+.cz-account-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--cz-muted);
+  margin: 4px 0;
+}
+
+.cz-account-row strong { color: var(--cz-text); font-weight: 700; }
+
+.cz-badge-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e8f7ee;
+  color: #17592f;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cz-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ── 功能卡 ─────────────────────────────── */
+.cz-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.cz-feature {
+  background: #fff;
+  border: 1px solid var(--cz-border);
+  border-radius: var(--cz-radius);
+  overflow: hidden;
+  box-shadow: var(--cz-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.cz-feature img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+.cz-feature-body { padding: 20px 22px 24px; }
+
+.cz-feature-no {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cz-primary);
+  background: var(--cz-primary-light);
+  border-radius: 8px;
+  padding: 3px 9px;
+  display: inline-block;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.cz-feature p { color: var(--cz-muted); font-size: 14.5px; margin: 6px 0 12px; }
+
+.cz-list { list-style: none; padding: 0; margin: 0; }
+
+.cz-list li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 14px;
+  color: var(--cz-text);
+  margin-bottom: 8px;
+}
+
+.cz-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--cz-primary);
+  font-weight: 900;
+}
+
+/* ── 頁尾 CTA（置中）────────────────────── */
+.cz-cta-center {
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--cz-border);
+  border-radius: var(--cz-radius);
+  padding: 44px 24px;
+  box-shadow: var(--cz-shadow);
+}
+
+.cz-cta-center p { color: var(--cz-muted); margin: 0 0 22px; }
+
+.cz-cta-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ── 價格卡 ─────────────────────────────── */
+.cz-price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.cz-price {
+  background: #fff;
+  border: 1px solid var(--cz-border);
+  border-radius: var(--cz-radius);
+  padding: 28px;
+  box-shadow: var(--cz-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.cz-price.is-main { border-color: var(--cz-primary); box-shadow: var(--cz-shadow-lg); }
+
+.cz-price-tag {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cz-primary);
+  background: var(--cz-primary-light);
+  border-radius: 8px;
+  padding: 4px 10px;
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+
+.cz-price-amount {
+  font-size: 38px;
+  font-weight: 900;
+  color: var(--cz-primary);
+  line-height: 1.1;
+  margin: 8px 0 2px;
+}
+
+.cz-price-amount span { font-size: 15px; font-weight: 700; color: var(--cz-muted); }
+
+.cz-price .cz-list { margin: 18px 0 22px; }
+.cz-price .cz-btn { margin-top: auto; }
+
+/* ── 申請帳號頁 ─────────────────────────── */
+.cz-apply-grid {
+  display: grid;
+  grid-template-columns: 1.02fr .98fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.cz-aside-card {
+  background: #fff;
+  border: 1px solid var(--cz-border);
+  border-radius: var(--cz-radius);
+  padding: 20px;
+  box-shadow: var(--cz-shadow);
+  margin-bottom: 18px;
+}
+
+.cz-aside-card img { border-radius: 12px; margin-bottom: 14px; }
+
+.cz-aside-card h3 { font-size: 16px; margin: 0 0 8px; }
+
+.cz-note {
+  background: var(--cz-primary-light);
+  border: 1px solid rgba(15, 81, 50, .18);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: #14532d;
+}
+
+/* ── 頁尾 ───────────────────────────────── */
+.cz-footer {
+  border-top: 1px solid var(--cz-border);
+  background: #fff;
+  padding: 34px 0;
+  margin-top: 40px;
+}
+
+.cz-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.cz-footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.cz-footer-links a { color: var(--cz-muted); font-size: 14px; }
+
+/* ── 響應式 ─────────────────────────────── */
+@media (max-width: 900px) {
+  .cz-hero-grid,
+  .cz-features-grid,
+  .cz-price-grid,
+  .cz-apply-grid { grid-template-columns: 1fr; }
+  .cz-hero { padding-top: 30px; }
+  .cz-hero-figure { order: -1; }
+  .cz-login { max-width: none; }
+  .cz-header-inner { height: auto; padding: 10px 0; flex-wrap: wrap; }
+  .cz-nav { gap: 0; }
+  .cz-nav a { padding: 7px 9px; font-size: 14px; }
+  .cz-section { padding: 44px 0; }
+}
+
+/* ── 記住帳號 ───────────────────────────── */
+.cz-remember{
+  display:flex; align-items:center; gap:8px;
+  font-size:14px; line-height:1.4; color:#33433a;
+  margin:0 0 14px; cursor:pointer; user-select:none;
+}
+.cz-remember input[type="checkbox"]{
+  width:16px; height:16px; margin:0; cursor:pointer; accent-color:#0f5132;
+}
+.cz-remember span{ white-space:nowrap; }
+.cz-input.is-locked{ background:#eef2ef; color:#556; cursor:default; }
